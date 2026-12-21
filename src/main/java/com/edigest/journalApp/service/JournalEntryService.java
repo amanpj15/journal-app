@@ -1,0 +1,62 @@
+package com.edigest.journalApp.service;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+import org.springframework.web.bind.annotation.RequestBody;
+
+import com.edigest.journalApp.entity.JournalEntry;
+import com.edigest.journalApp.entity.User;
+import com.edigest.journalApp.repository.JournalEntryRepository;
+
+@Component
+public class JournalEntryService {
+
+	@Autowired
+	private JournalEntryRepository journalEntryRepository;
+	
+	@Autowired
+	private UserService userService;
+	
+	
+	public void saveEntry(JournalEntry journalEntry, String userName) {
+		User user = userService.findByUserName(userName);
+		journalEntry.setDate(LocalDateTime.now());
+		JournalEntry saved = journalEntryRepository.save(journalEntry);
+		user.getJournalEntry().add(saved); //user ki JournalEntry list me jo hame mili hai wo patak dunga
+		userService.saveEntry(user);
+	}
+	
+	public void saveEntry(JournalEntry journalEntry) {
+		journalEntryRepository.save(journalEntry);
+	}
+
+	public Optional<JournalEntry> getJournalEntryById(String myId) {
+		 return journalEntryRepository.findById(myId);
+	}
+
+	public JournalEntry deleteEntryById(String myId, String userName) {
+		User user = userService.findByUserName(userName);
+		user.getJournalEntry().removeIf(e -> e.getId().equals(myId)); //if journalEntries ki koi ID hamare ID hogi toh we are removing it
+		userService.saveEntry(user);
+		JournalEntry journalEntry = journalEntryRepository.findById(myId).orElse(null);
+		if(journalEntry != null)
+			journalEntryRepository.deleteById(myId);
+		return journalEntry;
+	}
+
+//	public JournalEntry updateEntryById(String id, JournalEntry myEntry) {
+//		return journalEntryRepository.save(myEntry);
+//	}
+
+	public List<JournalEntry> getAllEntries() {
+		return (List<JournalEntry>) journalEntryRepository.findAll();
+	}
+
+	public Optional<JournalEntry> findById(String id) {
+		return journalEntryRepository.findById(id);
+	}
+}
