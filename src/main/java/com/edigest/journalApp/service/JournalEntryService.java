@@ -6,6 +6,7 @@ import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.RequestBody;
 
 import com.edigest.journalApp.entity.JournalEntry;
@@ -21,7 +22,7 @@ public class JournalEntryService {
 	@Autowired
 	private UserService userService;
 	
-	
+	@Transactional
 	public void saveEntry(JournalEntry journalEntry, String userName) {
 		User user = userService.findByUserName(userName);
 		journalEntry.setDate(LocalDateTime.now());
