@@ -18,6 +18,12 @@ import jakarta.validation.constraints.NotNull;
 @Table(name = "users")
 public class User {
 	
+	public List<String> getRoles() {
+		return roles;
+	}
+	public void setRoles(List<String> roles) {
+		this.roles = roles;
+	}
 	@Id 
 	@GeneratedValue(strategy = GenerationType.IDENTITY) //gen id auto
 	private Long id;
@@ -29,6 +35,7 @@ public class User {
 	
 	@OneToMany
 	private List<JournalEntry> journalEntry = new ArrayList<>();
+	private List<String>roles;
 	
 	public Long getId() {
 		return id;

@@ -1,6 +1,7 @@
 package com.edigest.journalApp.service;
 
 import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
@@ -12,6 +13,8 @@ import com.edigest.journalApp.entity.JournalEntry;
 import com.edigest.journalApp.entity.User;
 import com.edigest.journalApp.repository.JournalEntryRepository;
 import com.edigest.journalApp.repository.UserRepository;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 @Component
 public class UserService {
@@ -19,7 +22,17 @@ public class UserService {
 	@Autowired
 	private UserRepository userRepository;
 	
-	public User saveEntry(User user) {
+	private static final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+	
+	public User saveNewUser(User user) {
+		user.setPassword(passwordEncoder.encode(user.getUserName()));
+		user.setRoles(Arrays.asList("USER"));
+		return userRepository.save(user);
+	}
+	
+	public User saveUser(User user) {
+		user.setPassword(passwordEncoder.encode(user.getUserName()));
+		user.setRoles(Arrays.asList("USER"));
 		return userRepository.save(user);
 	}
 
@@ -44,5 +57,9 @@ public class UserService {
 
 	public User findByUserName(String username) {
 		return userRepository.findByUserName(username);
+	}
+
+	public User findUserByName(String userName) {
+		 return userRepository.findByUserName(userName);
 	}
 }

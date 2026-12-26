@@ -28,7 +28,7 @@ public class JournalEntryService {
 		journalEntry.setDate(LocalDateTime.now());
 		JournalEntry saved = journalEntryRepository.save(journalEntry);
 		user.getJournalEntry().add(saved); //user ki JournalEntry list me jo hame mili hai wo patak dunga
-		userService.saveEntry(user);
+		userService.saveUser(user);
 	}
 	
 	public void saveEntry(JournalEntry journalEntry) {
@@ -39,16 +39,22 @@ public class JournalEntryService {
 		 return journalEntryRepository.findById(myId);
 	}
 
-	public JournalEntry deleteEntryById(String myId, String userName) {
-		User user = userService.findByUserName(userName);
-		user.getJournalEntry().removeIf(e -> e.getId().equals(myId)); //if journalEntries ki koi ID hamare ID hogi toh we are removing it
-		userService.saveEntry(user);
-		JournalEntry journalEntry = journalEntryRepository.findById(myId).orElse(null);
-		if(journalEntry != null)
-			journalEntryRepository.deleteById(myId);
-		return journalEntry;
+	@Transactional
+	public boolean deleteEntryById(String myId, String userName) {
+		boolean removed = false;
+		try {
+			User user = userService.findByUserName(userName);
+			removed = user.getJournalEntry().removeIf(e -> e.getId().equals(myId)); //if journalEntries ki koi ID hamare ID hogi toh we are removing it
+			if(removed) {
+				userService.saveUser(user);
+				journalEntryRepository.deleteById(myId);
+			}
+		}catch (Exception e) {
+			System.out.println(e);
+			throw new RuntimeException("An error occur while deleting");
+		}
+		return removed;
 	}
-
 //	public JournalEntry updateEntryById(String id, JournalEntry myEntry) {
 //		return journalEntryRepository.save(myEntry);
 //	}
