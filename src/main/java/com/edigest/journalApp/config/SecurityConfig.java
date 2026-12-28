@@ -1,6 +1,7 @@
 package com.edigest.journalApp.config;
 
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configuration.WebSecurityConfiguration;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -21,6 +22,7 @@ import com.edigest.journalApp.service.UserDetailsServiceImpl;
 
 @Configuration
 @EnableWebSecurity
+@Profile("dev")
 public class SecurityConfig {
 
 	@Autowired
@@ -33,6 +35,7 @@ public class SecurityConfig {
 	        return http.authorizeHttpRequests(request -> request
 	                        .requestMatchers("/public/**").permitAll()
 	                        .requestMatchers("/journal/**", "/user/**").authenticated()
+	                        .requestMatchers("/admin/**").hasRole("ADMIN")
 	                        .anyRequest().permitAll()
 //	                        .requestMatchers("/user/**").authenticated()
 //	                        .requestMatchers("/admin/**").hasRole("ADMIN")

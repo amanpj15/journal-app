@@ -4,6 +4,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,7 +15,10 @@ import com.edigest.journalApp.entity.JournalEntry;
 import com.edigest.journalApp.entity.User;
 import com.edigest.journalApp.repository.JournalEntryRepository;
 
+import lombok.extern.slf4j.Slf4j;
+
 @Component
+@Slf4j
 public class JournalEntryService {
 
 	@Autowired
@@ -28,6 +33,7 @@ public class JournalEntryService {
 		journalEntry.setDate(LocalDateTime.now());
 		JournalEntry saved = journalEntryRepository.save(journalEntry);
 		user.getJournalEntry().add(saved); //user ki JournalEntry list me jo hame mili hai wo patak dunga
+//		log.info("saveEntry executed");
 		userService.saveUser(user);
 	}
 	
