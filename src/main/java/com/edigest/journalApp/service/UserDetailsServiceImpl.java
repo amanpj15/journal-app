@@ -9,6 +9,9 @@ import org.springframework.stereotype.Component;
 
 import com.edigest.journalApp.entity.User;
 import com.edigest.journalApp.repository.UserRepository;
+//UserDetailsService is a core interface in SS that loads user-specific data for auth.
+//When we want to auth users against a DB instead of hardcoded values, 
+//we need to create our own implementation of this interface.
 
 @Component
 public class UserDetailsServiceImpl implements UserDetailsService{

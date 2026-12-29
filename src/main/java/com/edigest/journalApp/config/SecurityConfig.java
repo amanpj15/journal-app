@@ -17,7 +17,9 @@ import org.springframework.security.config.annotation.authentication.configurati
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
+import com.edigest.journalApp.filter.JwtFilter;
 import com.edigest.journalApp.service.UserDetailsServiceImpl;
 
 @Configuration
@@ -28,10 +30,11 @@ public class SecurityConfig {
 	@Autowired
     private UserDetailsServiceImpl userDetailsService;
 
+    @Autowired
+    private JwtFilter jwtFilter;
+
 	  @Bean
 	    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-
-                          //start authorizing the requests
 	        return http.authorizeHttpRequests(request -> request
 	                        .requestMatchers("/public/**").permitAll()
 	                        .requestMatchers("/journal/**", "/user/**").authenticated()
@@ -41,10 +44,11 @@ public class SecurityConfig {
 //	                        .requestMatchers("/admin/**").hasRole("ADMIN")
 //	                        .anyRequest().authenticated()
 	                        )
-	 //by default SS expects for CSRF token, but we are not providing it since we are developing stateless app
 	        		.csrf(AbstractHttpConfigurer::disable)
-	                .httpBasic(Customizer.withDefaults())
-//	        		.csrf(csrf -> csrf.disable())
+//Enables HTTP Basic authentication, where the client sends username and password in the HTTP Authorization header.
+//	                .httpBasic(Customizer.withDefaults()) 
+	        		.addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
+//	  phele JwtFilter chl jayega, uske baad baaki ke filters then controller      		
 	                .build();
 	    }
 	  
@@ -62,5 +66,6 @@ public class SecurityConfig {
 	    public PasswordEncoder passwordEncoder() {
 	        return new BCryptPasswordEncoder();
 	    }
-
+	  
+	
 }

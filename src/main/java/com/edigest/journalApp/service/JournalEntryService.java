@@ -25,7 +25,7 @@ public class JournalEntryService {
 	private JournalEntryRepository journalEntryRepository;
 	
 	@Autowired
-	private UserService userService;
+	private UserService userService; 
 	
 	@Transactional
 	public void saveEntry(JournalEntry journalEntry, String userName) {
